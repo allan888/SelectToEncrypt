@@ -39,9 +39,21 @@ public final class Pad extends Activity {
         }
         box.addView(top);
         TextView note=new TextView(this);
-        note.setText("\n选中文字，点「🔒 加密」或「🔓 解密」。解密时请包含 PGP 首尾标记。\n没有菜单时，可在这里处理全文。\n");
+        note.setText("在微信打好字后，切换到「选文加密」键盘。也可以在下方处理全文。");
         note.setTextSize(16);
         box.addView(note);
+        Button ime=new Button(this);
+        ime.setText("设置加密输入法");
+        ime.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+            .setTitle("启用选文加密键盘")
+            .setMessage("先在系统输入法设置中启用「选文加密」。在微信打好字后，用系统输入法切换按钮选择它。点「加密」会处理选区，没有选区则处理全文。\n\n只在点击操作及核对替换结果时读取文本。请先用测试文字试用，确认密文完整再发送。")
+            .setPositiveButton("去启用",(d,i)->{
+                try { startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS)); }
+                catch(ActivityNotFoundException e) { Toast.makeText(this,"请在系统设置中搜索输入法",Toast.LENGTH_LONG).show(); }
+            })
+            .setNeutralButton("切换键盘",(d,i)->getSystemService(android.view.inputmethod.InputMethodManager.class).showInputMethodPicker())
+            .setNegativeButton("关闭",null).show());
+        box.addView(ime);
         input=new EditText(this);
         input.setHint("在此输入文字");
         input.setGravity(Gravity.TOP);

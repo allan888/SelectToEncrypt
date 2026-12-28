@@ -42,6 +42,8 @@ jobs:
           java -ea -cp "$RUNNER_TEMP" local.selectpgp.MessageTextTest
           javac -encoding UTF-8 -d "$RUNNER_TEMP" src/Release.java tests/ReleaseTest.java
           java -ea -cp "$RUNNER_TEMP" local.selectpgp.ReleaseTest
+          javac -encoding UTF-8 -d "$RUNNER_TEMP" src/Draft.java tests/DraftTest.java
+          java -ea -cp "$RUNNER_TEMP" local.selectpgp.DraftTest
 
       - name: Build, sign and check release certificate
         shell: bash
@@ -70,4 +72,4 @@ jobs:
             exit 0
           fi
           gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
-            --title "选文加密 $TAG" --notes "需要 OpenKeychain。v1.4 起支持在主页检查 GitHub 正式版并下载更新。旧版用户请先手动安装一次。GitHub 发布版可直接覆盖升级，本地签名版需先卸载。"
+            --title "选文加密 $TAG" --notes "新增可选的加密输入法。在主页点「设置加密输入法」启用，在微信输入文字后切到选文加密键盘。需要 OpenKeychain。请检查替换结果后再发送。"

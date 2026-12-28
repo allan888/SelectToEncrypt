@@ -50,7 +50,7 @@ public class Decrypt extends Encrypt {
         box.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if (!readOnly) {
             TextView warning=new TextView(this);
-            warning.setText("替换后，以下应用将收到明文\n"+getCallingPackage());
+            warning.setText("替换后，以下应用将收到明文\n"+destination());
             box.addView(warning);
             Button replace=new Button(this);
             replace.setText("用明文替换选区");
@@ -58,8 +58,7 @@ public class Decrypt extends Encrypt {
             replace.setEnabled(false);
             replace.postDelayed(() -> replace.setEnabled(true),500);
             replace.setOnClickListener(v -> {
-                setResult(RESULT_OK,new Intent().putExtra(Intent.EXTRA_PROCESS_TEXT,text));
-                finish();
+                deliver(text);
             });
             box.addView(replace);
         }

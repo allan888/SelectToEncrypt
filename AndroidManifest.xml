@@ -1,9 +1,20 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.selectpgp" android:versionCode="5" android:versionName="1.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.selectpgp" android:versionCode="6" android:versionName="1.5">
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
  <queries><package android:name="org.sufficientlysecure.keychain"/></queries>
  <application android:label="选文加密" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <service android:name=".CryptoIme" android:label="选文加密" android:exported="true"
+    android:permission="android.permission.BIND_INPUT_METHOD">
+   <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+   <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
+  </service>
+  <activity android:name=".CryptoIme$Sign" android:exported="false" android:taskAffinity=""
+    android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"
+    android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize"/>
+  <activity android:name=".CryptoIme$Read" android:exported="false" android:taskAffinity=""
+    android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"
+    android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize"/>
   <provider android:name=".UpdateProvider" android:authorities="local.selectpgp.updates"
     android:exported="false" android:grantUriPermissions="true"/>
   <activity android:name=".Pad" android:exported="true">

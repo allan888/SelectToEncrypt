@@ -23,6 +23,15 @@ public class Encrypt extends Activity implements ServiceConnection {
     private TextView status;
     private String step = ACTION_GET_KEY_IDS;
     private int calls;
+    private CryptoIme.Job keyboard;
+    protected final String destination() {
+        return keyboard==null ? getCallingPackage() : keyboard.draft.pkg;
+    }
+    protected final void deliver(String output) {
+        if (keyboard==null) setResult(RESULT_OK,new Intent().putExtra(Intent.EXTRA_PROCESS_TEXT,output));
+        else keyboard.complete(this,output);
+        finish();
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -34,6 +43,12 @@ public class Encrypt extends Activity implements ServiceConnection {
         setContentView(status);
         setFinishOnTouchOutside(false);
         if (state != null) { fail("操作已中断，请重新选择文字"); return; }
+        if (this instanceof CryptoIme.Sign || this instanceof CryptoIme.Read) {
+            keyboard=CryptoIme.claim(getIntent(),decrypt);
+            if (keyboard==null) { fail("输入法请求已过期，请重新操作"); return; }
+            processText(keyboard.draft.selected(),false);
+            return;
+        }
         if (this instanceof ClipboardDecrypt) {
             status.setText("正在读取剪贴板密文…");
             return;
@@ -66,7 +81,7 @@ public class Encrypt extends Activity implements ServiceConnection {
                 step = ACTION_DECRYPT_VERIFY;
             }
             bound = bindService(new Intent(SERVICE_INTENT_2).setPackage(PROVIDER),this,BIND_AUTO_CREATE);
-            if (!bound) fail("请先安装并启用 OpenKeychain");
+            if (!bound) fail("无法连接 OpenKeychain，请先打开它并保留后台，再重试");
         } catch (RuntimeException e) { fail("无法读取选区或连接 OpenKeychain"); }
     }
 
@@ -127,8 +142,7 @@ public class Encrypt extends Activity implements ServiceConnection {
                 if (signer==0) { fail("未选择签名密钥"); return; }
                 confirm();
             } else if (armor!=null && MessageText.complete(armor.trim())) {
-                setResult(RESULT_OK,new Intent().putExtra(Intent.EXTRA_PROCESS_TEXT,armor.trim()));
-                finish();
+                deliver(armor.trim());
             } else fail("未收到完整的 PGP 密文");
         } catch (Exception e) { fail("无法处理 OpenKeychain 返回的结果"); }
     }
@@ -140,7 +154,7 @@ public class Encrypt extends Activity implements ServiceConnection {
         panel.setPadding(pad,pad,pad,pad);
         ScrollView scroll=new ScrollView(this);
         TextView body=new TextView(this);
-        StringBuilder info=new StringBuilder("返回应用  ").append(getCallingPackage())
+        StringBuilder info=new StringBuilder("返回应用  ").append(destination())
             .append(String.format("\n签名密钥  %016X\n收件人密钥",signer));
         for(long id:recipients) info.append(String.format("\n%016X",id));
         body.setText(info.append("\n\n待签名原文\n\n").append(plain));
@@ -179,6 +193,7 @@ public class Encrypt extends Activity implements ServiceConnection {
     @Override protected void onDestroy() {
         stopped=true;
         plain=null;
+        if (keyboard!=null) keyboard.closed();
         if (bound) unbindService(this);
         super.onDestroy();
     }
