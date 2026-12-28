@@ -27,7 +27,7 @@ public final class Pad extends Activity {
         title.setTextSize(28);
         box.addView(title);
         TextView note=new TextView(this);
-        note.setText("\n在输入框选中文字，点「加密」或在 ⋮ 中查找。需要先在 OpenKeychain 中准备好收件人公钥和自己的签名私钥。\n\n没有菜单时，可在下方输入并加密全文。\n");
+        note.setText("\n选中文字，点「🔒 加密」或「🔓 解密」。解密时请包含 PGP 首尾标记。\n没有菜单时，可在这里处理全文。\n");
         note.setTextSize(16);
         box.addView(note);
         input=new EditText(this);
@@ -45,7 +45,18 @@ public final class Pad extends Activity {
                 .setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT,input.getText().toString())
                 .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY,false),7);
         });
-        box.addView(start);
+        LinearLayout actions=new LinearLayout(this);
+        actions.addView(start,new LinearLayout.LayoutParams(0,-2,1));
+        Button decrypt=new Button(this);
+        decrypt.setText("解密全文");
+        decrypt.setOnClickListener(v -> {
+            if(input.length()<1 || input.length()>160000) {input.setError("请输入完整密文，最多 16 万字符");return;}
+            startActivityForResult(new Intent(this,Decrypt.class).setAction(Intent.ACTION_PROCESS_TEXT)
+                .setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT,input.getText().toString())
+                .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY,false),8);
+        });
+        actions.addView(decrypt,new LinearLayout.LayoutParams(0,-2,1));
+        box.addView(actions);
         copy=new Button(this);
         copy.setText("复制密文");
         copy.setEnabled(false);
@@ -62,9 +73,10 @@ public final class Pad extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
-        if(request==7 && result==RESULT_OK && data!=null) {
-            cipher=data.getStringExtra(Intent.EXTRA_PROCESS_TEXT);
-            if(cipher!=null) input.setText(cipher);
+        if((request==7 || request==8) && result==RESULT_OK && data!=null) {
+            String output=data.getStringExtra(Intent.EXTRA_PROCESS_TEXT);
+            cipher=request==7 ? output : null;
+            if(output!=null) input.setText(output);
         }
     }
 }

@@ -1,8 +1,10 @@
-# 选文加密 1.1
+# 选文加密 1.2
 
 适用于 Android 8.0 及以上。请在同一用户空间安装可信来源的 OpenKeychain，导入收件人公钥，并准备自己的签名密钥。
 
 选中可编辑文字，在系统菜单或更多菜单中点「🔒 加密」。首次需允许 OpenKeychain 接受本应用请求。选择收件人、签名密钥，检查原文及密钥 ID 后确认。需要解锁时仅在 OpenKeychain 中操作。签名加密由 OpenKeychain 完成，其实现可能也将签名者加入收件人。
+
+选中完整的 PGP MESSAGE（含 BEGIN 和 END 两行），点「🔓 解密」，或粘贴到应用里点「解密全文」。需要在 OpenKeychain 中持有对应私钥。解密后可查看明文及签名状态。可编辑选区需点「用明文替换选区」才会将明文交给原应用。只读选区仅供查看。仅支持单段 UTF-8 文本密文。未签名或缺少公钥时无法确认发件人。
 
 原应用与输入法在加密之前就能看到输入的内容。对敏感文字可直接在选文加密中输入，点「加密全文」后手动复制密文。应用不自动读写剪贴板，不保存草稿。取消、进程被回收或失败时不会返回替换内容。自定义编辑器、只读区、单行框和长度限制可能导致入口缺失或密文损坏。发送前检查首尾标记与换行。
 
@@ -18,7 +20,7 @@ lib 内为 https://github.com/open-keychain/openpgp-api 的接口源码子集，
 
 [下载最新 APK](https://github.com/allan888/SelectToEncrypt/releases/latest) · [构建记录](https://github.com/allan888/SelectToEncrypt/actions/workflows/release.yml)
 
-推送到 main 或在 Actions 中手动运行 Signed APK release 时，自动构建并核对发布证书。工作流按 AndroidManifest.xml 中的 versionName 创建 v版本号 Release，附 APK 与 SHA-256 校验文件。已发布的版本不会覆盖。发布新版前请同时递增 versionCode 和 versionName，例如 3 和 1.2。
+推送到 main 或在 Actions 中手动运行 Signed APK release 时，自动构建并核对发布证书。工作流按 AndroidManifest.xml 中的 versionName 创建 v版本号 Release，附 APK 与 SHA-256 校验文件。已发布的版本不会覆盖。发布新版前请同时递增 versionCode 和 versionName，例如 4 和 1.3。
 
 发布签名独立于本地签名，首次由本地版切换时需先卸载旧版。发布证书 SHA-256 为 `D47F6587E036FDAC378942AB9376D9E98861350384F09E60A49B3818A7E48953`。
 

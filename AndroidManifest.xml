@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.selectpgp" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.selectpgp" android:versionCode="3" android:versionName="1.2">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
  <queries><package android:name="org.sufficientlysecure.keychain"/></queries>
  <application android:label="选文加密" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -9,6 +9,14 @@
    </intent-filter>
   </activity>
   <activity android:name=".Encrypt" android:exported="true" android:label="🔒 加密"
+    android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize">
+   <intent-filter>
+    <action android:name="android.intent.action.PROCESS_TEXT"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <data android:mimeType="text/plain"/>
+   </intent-filter>
+  </activity>
+  <activity android:name=".Decrypt" android:exported="true" android:label="🔓 解密"
     android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize">
    <intent-filter>
     <action android:name="android.intent.action.PROCESS_TEXT"/>

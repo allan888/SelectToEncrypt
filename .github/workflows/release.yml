@@ -36,6 +36,11 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           fi
 
+      - name: Test text handling
+        run: |
+          javac -encoding UTF-8 -d "$RUNNER_TEMP" src/MessageText.java tests/MessageTextTest.java
+          java -ea -cp "$RUNNER_TEMP" local.selectpgp.MessageTextTest
+
       - name: Build, sign and check release certificate
         shell: bash
         env:
