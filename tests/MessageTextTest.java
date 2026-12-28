@@ -6,6 +6,10 @@ public class MessageTextTest {
     public static void main(String[] args) throws Exception {
         String block="-----BEGIN PGP MESSAGE-----\r\n\r\nabc\r\n-----END PGP MESSAGE-----";
         assert MessageText.complete(block);
+        assert block.equals(MessageText.clipboardBlock("微信消息\n"+block+"\n备注"));
+        assert MessageText.clipboardBlock("普通文本")==null;
+        assert MessageText.clipboardBlock(block+block)==null;
+        assert MessageText.clipboardBlock(block.substring(1))==null;
         assert !MessageText.complete(block+block);
         assert !MessageText.complete(block.substring(2));
         assert !MessageText.complete(block+"!");

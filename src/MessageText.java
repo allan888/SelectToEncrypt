@@ -11,6 +11,15 @@ final class MessageText extends OutputStream {
     private boolean overflow;
     private static final int LIMIT = 192000;
 
+    static String clipboardBlock(String text) {
+        String begin="-----BEGIN PGP MESSAGE-----";
+        String end="-----END PGP MESSAGE-----";
+        int start=text.indexOf(begin), last=text.indexOf(end);
+        if (start<0 || last<=start || text.lastIndexOf(begin)!=start || text.lastIndexOf(end)!=last)
+            return null;
+        return text.substring(start,last+end.length());
+    }
+
     static boolean complete(String text) {
         String begin = "-----BEGIN PGP MESSAGE-----";
         String end = "-----END PGP MESSAGE-----";

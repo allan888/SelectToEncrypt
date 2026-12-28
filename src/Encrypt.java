@@ -34,6 +34,10 @@ public class Encrypt extends Activity implements ServiceConnection {
         setContentView(status);
         setFinishOnTouchOutside(false);
         if (state != null) { fail("操作已中断，请重新选择文字"); return; }
+        if (this instanceof ClipboardDecrypt) {
+            status.setText("正在读取剪贴板密文…");
+            return;
+        }
         try {
             Intent i = getIntent();
             if (!Intent.ACTION_PROCESS_TEXT.equals(i.getAction())) {
@@ -43,7 +47,13 @@ public class Encrypt extends Activity implements ServiceConnection {
             if (!decrypt && readOnly) {
                 fail("只读选区无法替换，请在可编辑输入框中操作"); return;
             }
-            CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+            processText(i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT),readOnly);
+        } catch (RuntimeException e) { fail("无法读取选区"); }
+    }
+
+    protected final void processText(CharSequence text,boolean previewOnly) {
+        readOnly=previewOnly;
+        try {
             if (text==null || text.length()==0 || text.length()>(decrypt ? 160000 : 32000)) {
                 fail(decrypt ? "请选择完整密文，最多 16 万字符" : "请选择 1 至 32000 个字符"); return;
             }

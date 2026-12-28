@@ -1,6 +1,8 @@
 package local.selectpgp;
 
 import android.app.Activity;
+import android.app.StatusBarManager;
+import android.graphics.drawable.Icon;
 import android.content.*;
 import android.os.Bundle;
 import android.view.*;
@@ -25,7 +27,16 @@ public final class Pad extends Activity {
         title.setText("选文加密");
         title.setTextColor(0xff075958);
         title.setTextSize(28);
-        box.addView(title);
+        LinearLayout top=new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        if (android.os.Build.VERSION.SDK_INT>=33) {
+            Button add=new Button(this);
+            add.setText("添加解密磁贴");
+            add.setOnClickListener(v -> requestTile());
+            top.addView(add);
+        }
+        box.addView(top);
         TextView note=new TextView(this);
         note.setText("\n选中文字，点「🔒 加密」或「🔓 解密」。解密时请包含 PGP 首尾标记。\n没有菜单时，可在这里处理全文。\n");
         note.setTextSize(16);
@@ -70,6 +81,24 @@ public final class Pad extends Activity {
         });
         box.addView(copy);
         setContentView(box);
+    }
+    @android.annotation.TargetApi(33)
+    private void requestTile() {
+        String manual="请下拉快捷设置，点编辑，添加「解密」";
+        try {
+            int icon=getResources().getIdentifier("unlock","drawable",getPackageName());
+            getSystemService(StatusBarManager.class).requestAddTileService(
+                new ComponentName(this,DecryptTile.class),"解密",Icon.createWithResource(this,icon),
+                getMainExecutor(),result -> {
+                    String msg=result==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED
+                        ? "已添加。复制密文后下拉，点「解密」"
+                        : result==StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+                        ? "「解密」已在快捷设置中" : manual;
+                    Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+                });
+        } catch (RuntimeException e) {
+            Toast.makeText(this,manual,Toast.LENGTH_LONG).show();
+        }
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);

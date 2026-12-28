@@ -7,7 +7,7 @@ import org.openintents.openpgp.OpenPgpSignatureResult;
 import static org.openintents.openpgp.OpenPgpSignatureResult.*;
 import static org.openintents.openpgp.util.OpenPgpApi.*;
 
-public final class Decrypt extends Encrypt {
+public class Decrypt extends Encrypt {
     void preview(Intent result,String text,boolean readOnly) {
         OpenPgpDecryptionResult dec=result.getParcelableExtra(RESULT_DECRYPTION);
         if (dec==null || dec.getResult()!=OpenPgpDecryptionResult.RESULT_ENCRYPTED
