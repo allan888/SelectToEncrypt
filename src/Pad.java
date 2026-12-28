@@ -12,6 +12,7 @@ public final class Pad extends Activity {
     private EditText input;
     private Button copy;
     private String cipher;
+    private Updater updater;
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -79,8 +80,17 @@ public final class Pad extends Activity {
             public void onTextChanged(CharSequence s,int a,int b,int c){}
             public void afterTextChanged(android.text.Editable e){copy.setEnabled(cipher!=null && cipher.contentEquals(e));}
         });
-        box.addView(copy);
+        LinearLayout bottom=new LinearLayout(this);
+        bottom.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        Button update=new Button(this);
+        bottom.addView(update,new LinearLayout.LayoutParams(0,-2,1));
+        box.addView(bottom);
+        updater=new Updater(this,update);
         setContentView(box);
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        updater.resume();
     }
     @android.annotation.TargetApi(33)
     private void requestTile() {

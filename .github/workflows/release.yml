@@ -40,6 +40,8 @@ jobs:
         run: |
           javac -encoding UTF-8 -d "$RUNNER_TEMP" src/MessageText.java tests/MessageTextTest.java
           java -ea -cp "$RUNNER_TEMP" local.selectpgp.MessageTextTest
+          javac -encoding UTF-8 -d "$RUNNER_TEMP" src/Release.java tests/ReleaseTest.java
+          java -ea -cp "$RUNNER_TEMP" local.selectpgp.ReleaseTest
 
       - name: Build, sign and check release certificate
         shell: bash
@@ -68,4 +70,4 @@ jobs:
             exit 0
           fi
           gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
-            --title "选文加密 $TAG" --notes "需要 OpenKeychain。首次从旧的本地签名版切换到 GitHub 发布版时，请先卸载旧版。此后可直接覆盖安装发布版。"
+            --title "选文加密 $TAG" --notes "需要 OpenKeychain。v1.4 起支持在主页检查 GitHub 正式版并下载更新。旧版用户请先手动安装一次。GitHub 发布版可直接覆盖升级，本地签名版需先卸载。"

@@ -1,4 +1,4 @@
-# 选文加密 1.3
+# 选文加密 1.4
 
 适用于 Android 8.0 及以上。请在同一用户空间安装可信来源的 OpenKeychain，导入收件人公钥，并准备自己的签名密钥。
 
@@ -22,11 +22,17 @@ Windows 上设置 ANDROID_HOME，安装 Android SDK Platform 36、Build Tools 36
 
 lib 内为 https://github.com/open-keychain/openpgp-api 的接口源码子集，许可见 lib/LICENSE。
 
+## 应用内更新
+
+从 v1.4 起，打开或返回主页时会检查本仓库 GitHub Releases 的最新正式版，成功检查后 24 小时内使用缓存。也可以点主页底部的「检查更新」。发现新版可查看发布说明或选择下载，稍后可从主页继续。选文、磁贴和 OpenKeychain 加解密流程不会触发更新检查。更新请求不包含输入内容、剪贴板或密钥。
+
+下载后核对 SHA-256、包名、版本和当前安装的签名。首次安装更新时，按系统提示允许此来源安装应用，返回后确认安装。更新会重启应用，请先保存输入内容。v1.3 及更早版本需手动安装一次新版。本地自行签名的安装包无法直接更新到官方签名版。
+
 ## GitHub 自动发布
 
 [下载最新 APK](https://github.com/allan888/SelectToEncrypt/releases/latest) · [构建记录](https://github.com/allan888/SelectToEncrypt/actions/workflows/release.yml)
 
-推送到 main 或在 Actions 中手动运行 Signed APK release 时，自动构建并核对发布证书。工作流按 AndroidManifest.xml 中的 versionName 创建 v版本号 Release，附 APK 与 SHA-256 校验文件。已发布的版本不会覆盖。发布新版前请同时递增 versionCode 和 versionName，例如 5 和 1.4。
+推送到 main 或在 Actions 中手动运行 Signed APK release 时，自动构建并核对发布证书。工作流按 AndroidManifest.xml 中的 versionName 创建 v版本号 Release，附 APK 与 SHA-256 校验文件。已发布的版本不会覆盖。发布新版前请同时递增 versionCode 和 versionName，例如 6 和 1.5。
 
 发布签名独立于本地签名，首次由本地版切换时需先卸载旧版。发布证书 SHA-256 为 `D47F6587E036FDAC378942AB9376D9E98861350384F09E60A49B3818A7E48953`。
 
