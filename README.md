@@ -14,3 +14,12 @@ Windows 上设置 ANDROID_HOME，安装 Android SDK Platform 36、Build Tools 36
 
 lib 内为 https://github.com/open-keychain/openpgp-api 的接口源码子集，许可见 lib/LICENSE。
 
+## GitHub 自动发布
+
+[下载最新 APK](https://github.com/allan888/SelectToEncrypt/releases/latest) · [构建记录](https://github.com/allan888/SelectToEncrypt/actions/workflows/release.yml)
+
+推送到 main 或在 Actions 中手动运行 Signed APK release 时，自动构建并核对发布证书。工作流按 AndroidManifest.xml 中的 versionName 创建 v版本号 Release，附 APK 与 SHA-256 校验文件。已发布的版本不会覆盖。发布新版前请同时递增 versionCode 和 versionName，例如 3 和 1.2。
+
+发布签名独立于本地签名，首次由本地版切换时需先卸载旧版。发布证书 SHA-256 为 `D47F6587E036FDAC378942AB9376D9E98861350384F09E60A49B3818A7E48953`。
+
+维护者需配置 Actions Secrets：APK_KEYSTORE_BASE64 为 PKCS12 文件的 Base64 编码，APK_KEYSTORE_PASSWORD 为密钥库和密钥共用的密码。请妥善备份。自行 fork 时需要替换工作流中的证书指纹。

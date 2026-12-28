@@ -1,0 +1,66 @@
+name: Signed APK release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Read version
+        run: |
+          version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("AndroidManifest.xml").getroot().attrib["{http://schemas.android.com/apk/res/android}versionName"])')
+          [[ "$version" =~ ^[0-9]+([.][0-9]+){1,2}$ ]]
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+          echo "APK=SelectToEncrypt-v$version.apk" >> "$GITHUB_ENV"
+
+      - name: Prepare Android SDK
+        run: |
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/aidl" || ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
+
+      - name: Build, sign and check release certificate
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f private.p12 private.pass' EXIT
+          printf '%s' "${KEYSTORE:?Missing APK_KEYSTORE_BASE64}" | base64 --decode > private.p12
+          printf '%s' "${PASSWORD:?Missing APK_KEYSTORE_PASSWORD}" > private.pass
+          unset KEYSTORE PASSWORD
+          python3 build.py
+          mv SelectPGP.apk "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" > "$RUNNER_TEMP/cert.txt"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: d47f6587e036fdac378942ab9376d9e98861350384f09e60a49b3818a7e48953' "$RUNNER_TEMP/cert.txt"
+          sha256sum "$APK" > "$APK.sha256"
+
+      - name: Publish new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already published. Increment versionName and versionCode for a new release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
+            --title "选文加密 $TAG" --notes "需要 OpenKeychain。首次从旧的本地签名版切换到 GitHub 发布版时，请先卸载旧版。此后可直接覆盖安装发布版。"
